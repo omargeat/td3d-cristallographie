@@ -28,5 +28,5 @@ de l'énoncé (Ti et O, A et B…). La 3D aide à compter et à voir, sans donne
 
 ## Numéro de version des fichiers
 
-Les pages appellent leurs fichiers avec un numéro (`td3d.js?v=1`). Il faut l'augmenter partout à chaque modification,
+Les pages appellent leurs fichiers avec un numéro (`td3d.js?v=2`). Il faut l'augmenter partout à chaque modification,
 sinon un téléphone peut garder une ancienne version en mémoire et afficher une page à moitié à jour.

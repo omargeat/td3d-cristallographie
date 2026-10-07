@@ -60,20 +60,23 @@ def depuis_jmol(nom, especes, kind, traits_gris=None):
         o = a = b = c = None
     return atomes, traits, o, a, b, c
 
-def fiche(id, titre, chap, especes, atomes, traits, o, a, b, c, kind):
+def fiche(id, titre, chap, especes, atomes, traits, o, a, b, c, kind, variante=None):
     L = float(np.linalg.norm(a))                                            # unité de longueur : le paramètre a
     rmax = max(r for _, _, r in atomes) / L
     k = .088 / rmax if rmax < .06 else 1                                     # atomes trop petits pour un téléphone : on les grossit
     rayons = {}
     for sp, _, r in atomes: rayons[sp] = round(r / L * k, 4)
     V = vues(kind, a, b, c); R = lambda v: [round(float(x), 4) for x in v]
-    return {'id': id, 'titre': titre, 'chapitre': chap,
+    f = {'id': id, 'titre': titre, 'chapitre': chap,
             'especes': {sp: {'nom': e[0], 'teinte': e[1], 'r': rayons[sp]} for sp, e in especes.items() if sp in rayons},
             'atomes': [[sp] + R(p / L) for sp, p, _ in atomes],
             'traits': [R(A / L) + R(B / L) + [t] for A, B, t in traits],
             'axes': [R(o / L) + R(v / L) for v in (a, b, c)],
             'libre': [R(unit(V['libre'][0])), R(unit(V['libre'][1]))],
             'vues': [[n, R(unit(d)), R(unit(u))] for n, d, u in V['axes']]}
+    if variante:   # autre dessin de la même figure, proposé par un bouton
+        f['variante'] = {'nom': variante[0], 'atomes': [[sp] + R(p / L) for sp, p, _ in variante[1]], 'traits': [R(A / L) + R(B / L) + [k2] for A, B, k2 in variante[2]]}
+    return f
 
 F = []
 CH1, CH3, CH4 = 'Chap. 1 : Systèmes cristallins', 'Chap. 3 : Cristaux ioniques', 'Chap. 4 : Cristaux covalents et moléculaires'
@@ -114,26 +117,28 @@ for i in range(3):
             at.append(['O' if (i + j + k) % 2 == 0 else 'Mg', np.array([i, j, k]) / 2, .125 if (i + j + k) % 2 == 0 else .07])
 F.append(fiche('ex9', 'Exercice 9', CH3, {'O': ['O²⁻', 'anion'], 'Mg': ['Mg²⁺', 'cation']}, at, boite(o, a, b, c), o, a, b, c, 'cub'))
 
-# --- Exercice 13 : graphite, avec les coordonnées de l'énoncé, en feuillets étendus comme sur la figure
+# --- Exercice 13 : graphite. La maille seule, avec les 15 atomes de l'énoncé ; les feuillets étendus sont une variante (bouton)
 ag, cg = 2.46, 6.69; a = np.array([ag, 0, 0]); b = np.array([-ag / 2, ag * S3 / 2, 0]); c = np.array([0, 0, cg]); o = np.zeros(3)
 def dans_hexagone(p, k):
     s = S3 / 2
     return all(abs(p[0] * n[0] + p[1] * n[1]) <= s * k * ag + 1e-6 for n in ([s, -.5], [s, .5], [0, -1]))
-at = []; colonnes = set()
-for z, motif in ((0, [(0, 0), (2 / 3, 1 / 3)]), (.5, [(0, 0), (1 / 3, 2 / 3)]), (1, [(0, 0), (2 / 3, 1 / 3)])):
-    for (u, v) in motif:
-        for i in range(-3, 4):
-            for j in range(-3, 4):
-                p = (u + i) * a + (v + j) * b + z * c
-                if dans_hexagone(p, 1.34):
-                    at.append(['C', p, .2]);
-                    if (u, v) == (0, 0): colonnes.add((round(p[0], 4), round(p[1], 4)))
-tr = []
-for i, (_, p, _) in enumerate(at):
-    for _, q, _ in at[i + 1:]:
-        if abs(p[2] - q[2]) < 1e-6 and abs(np.linalg.norm(p - q) - ag / S3) < 1e-3: tr.append([p, q, 'liaison'])
-for (x, y) in sorted(colonnes): tr.append([np.array([x, y, 0]), np.array([x, y, cg]), 'fin'])   # les atomes superposés d'un feuillet à l'autre
-F.append(fiche('ex13', 'Exercice 13', CH4, {'C': ['C', 'carbone']}, at, tr, o, a, b, c, 'hex'))
+COUCHES = ((0, [(0, 0), (2 / 3, 1 / 3)]), (.5, [(0, 0), (1 / 3, 2 / 3)]), (1, [(0, 0), (2 / 3, 1 / 3)]))
+def graphite(garde):
+    at = []
+    for z, motif in COUCHES:
+        for (u, v) in motif:
+            for i in range(-3, 4):
+                for j in range(-3, 4):
+                    if garde(u + i, v + j): at.append(['C', (u + i) * a + (v + j) * b + z * c, .2])
+    tr = boite(o, a, b, c)
+    for i, (_, p, _) in enumerate(at):
+        for _, q, _ in at[i + 1:]:
+            if abs(p[2] - q[2]) < 1e-6 and abs(np.linalg.norm(p - q) - ag / S3) < 1e-3: tr.append([p, q, 'liaison'])
+    return at, tr
+at, tr = graphite(lambda u, v: -1e-6 <= u <= 1 + 1e-6 and -1e-6 <= v <= 1 + 1e-6)
+atE, trE = graphite(lambda u, v: dans_hexagone(u * a + v * b, 1.34))
+assert len(at) == 15
+F.append(fiche('ex13', 'Exercice 13', CH4, {'C': ['C', 'carbone']}, at, tr, o, a, b, c, 'hex', variante=('Feuillets étendus', atE, trE)))
 
 # --- Exercice 14 : glace I ; le fichier ne contient pas les liaisons, on relie chaque H à ses deux O voisins
 at, tr, o, a, b, c = depuis_jmol('glacewurtzite', {'O': 'O', 'H': 'H'}, 'hex')

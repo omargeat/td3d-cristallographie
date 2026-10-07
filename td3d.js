@@ -10,7 +10,7 @@ var ALL=window.TD3D_FIGURES||[];
 function viewer(S,opt){
 opt=opt||{};
 var VIEWS={free:{n:S.libre[0],up:S.libre[1]}}; S.vues.forEach(function(v){VIEWS[v[0]]={n:v[1],up:v[2]};});
-var state={view:'free',persp:true,zoom:1};
+var state={view:'free',persp:true,zoom:1,variante:false};
 var DIST=5;
 
 /* ---------- Construction de la page ---------- */
@@ -31,6 +31,7 @@ var panel=h('section',{'class':'panel','aria-label':'Commandes'},
     '<button id="v-free" data-view="free">3D</button>'+S.vues.map(function(v){return '<button id="v-'+v[0]+'" class="idx" data-view="'+v[0]+'">['+v[0]+']</button>';}).join('')+'</div></div>'+
   '<div class="row"><span>Afficher</span><div class="opts" id="opts"><button id="o-persp">Perspective</button></div></div>'+
   '<p class="help">Glisser pour tourner, molette ou pincement pour zoomer, pivoter deux doigts pour tourner dans le plan de l\'écran. Les boutons [uvw] alignent la vue sur cette rangée, sans perspective.</p>');
+if(S.variante) panel.querySelector('#opts').appendChild(h('button',{id:'o-var'})).textContent=S.variante.nom;
 if(opt.video){ // figure dessinée par-dessus l'image de la caméra
   stage.classList.add('ar'); stage.insertBefore(opt.video,canvas);
   panel.insertBefore(h('p',{'class':'facts'},'<a href="'+S.id+'.html">Ouvrir la figure seule, sans la caméra</a>'),panel.querySelector('.help'));
@@ -64,21 +65,27 @@ function quatFor(view){var v=VIEWS[view], n=norm(v.n), up=v.up, k=dot(up,n);
   return qNorm(qFromM([r[0],r[1],r[2],up[0],up[1],up[2],n[0],n[1],n[2]]));}
 
 /* ---------- Géométrie : tout est donné par la fiche, on centre seulement le dessin ---------- */
+var atoms, traits, axes, FIT, axisEls=[0,1,2].map(function(i){var el=h('div',{'class':'axis'}); el.textContent='xyz'[i]; return labelsEl.appendChild(el);});
+function build(){
+var G=state.variante?S.variante:S;            // le dessin courant : celui de la fiche, ou sa variante
 var lo=[1e9,1e9,1e9], hi=[-1e9,-1e9,-1e9];
 function borne(p){for(var i=0;i<3;i++){lo[i]=Math.min(lo[i],p[i]); hi[i]=Math.max(hi[i],p[i]);}}
-S.atomes.forEach(function(a){borne([a[1],a[2],a[3]]);}); S.traits.forEach(function(t){borne([t[0],t[1],t[2]]); borne([t[3],t[4],t[5]]);});
+G.atomes.forEach(function(a){borne([a[1],a[2],a[3]]);}); G.traits.forEach(function(t){borne([t[0],t[1],t[2]]); borne([t[3],t[4],t[5]]);});
 var O=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2];
-var atoms=S.atomes.map(function(a){return {sp:a[0],p:sub([a[1],a[2],a[3]],O),r:S.especes[a[0]].r};});
+atoms=G.atomes.map(function(a){return {sp:a[0],p:sub([a[1],a[2],a[3]],O),r:S.especes[a[0]].r};});
 // traits : arêtes de maille, liaisons… avec les atomes posés dessus, pour interrompre le trait à leur surface
-var traits=S.traits.map(function(t){var A=sub([t[0],t[1],t[2]],O), B=sub([t[3],t[4],t[5]],O), d=sub(B,A), L=len(d), on=[];
+traits=G.traits.map(function(t){var A=sub([t[0],t[1],t[2]],O), B=sub([t[3],t[4],t[5]],O), d=sub(B,A), L=len(d), on=[];
   atoms.forEach(function(a){var w=sub(a.p,A), u=dot(w,d)/(L*L); if(u<-1e-4||u>1+1e-4) return;
     if(len(sub(w,[d[0]*u,d[1]*u,d[2]*u]))<2e-3) on.push({t:u,r:a.r/L});});
   return {a:A,b:B,L:L,on:on,k:t[6]};});
-var axes=S.axes.map(function(x,i){var v=[x[3],x[4],x[5]], u=norm(v), s=sub([x[0]+v[0],x[1]+v[1],x[2]+v[2]],O), el=h('div',{'class':'axis'});
-  el.textContent='xyz'[i]; labelsEl.appendChild(el); var at=atoms.filter(function(a){return len(sub(a.p,s))<2e-3;})[0];
-  return {s:s,e:[s[0]+u[0]*.3,s[1]+u[1]*.3,s[2]+u[2]*.3],r:at?at.r:0,el:el};});
+axes=S.axes.map(function(x,i){var v=[x[3],x[4],x[5]], u=norm(v), s=sub([x[0]+v[0],x[1]+v[1],x[2]+v[2]],O);
+  var at=atoms.filter(function(a){return len(sub(a.p,s))<2e-3;})[0];
+  return {s:s,e:[s[0]+u[0]*.3,s[1]+u[1]*.3,s[2]+u[2]*.3],r:at?at.r:0,el:axisEls[i]};});
 var Rgeo=0, rmax=0; atoms.forEach(function(a){Rgeo=Math.max(Rgeo,len(a.p)); rmax=Math.max(rmax,a.r);}); traits.forEach(function(t){Rgeo=Math.max(Rgeo,len(t.a),len(t.b));});
-var FIT=(Rgeo+rmax+.3)*1.04;   // demi-largeur à faire tenir dans la vue (avec la place des flèches d'axes)
+FIT=(Rgeo+rmax+.3)*1.04;   // demi-largeur à faire tenir dans la vue (avec la place des flèches d'axes)
+if(window.td3d){window.td3d.atoms=atoms; window.td3d.traits=traits;}
+}
+build();
 
 /* ---------- Couleurs du thème ---------- */
 var col={};
@@ -140,10 +147,12 @@ function tick(now){ if(!anim) return; var t=Math.min(1,(now-anim.t0)/420), e=t*t
 function press(el,on){el.setAttribute('aria-pressed',on?'true':'false');}
 function sync(){
   panel.querySelectorAll('#views button').forEach(function(b){press(b,b.getAttribute('data-view')===state.view);});
-  var op=panel.querySelector('#o-persp'); press(op,state.persp&&state.view==='free'); op.disabled=state.view!=='free'; draw();}
+  var op=panel.querySelector('#o-persp'); press(op,state.persp&&state.view==='free'); op.disabled=state.view!=='free';
+  var ov=panel.querySelector('#o-var'); if(ov) press(ov,state.variante); draw();}
 panel.addEventListener('click',function(e){var b=e.target.closest('button'); if(!b||b.disabled) return;
   if(b.hasAttribute('data-view')){state.view=b.getAttribute('data-view'); if(state.view==='free') state.persp=true; goTo(state.view);}
   else if(b.id==='o-persp') state.persp=!state.persp;
+  else if(b.id==='o-var'){state.variante=!state.variante; build();}
   sync();});
 
 /* ---------- Gestes : glisser = tourner, pincer ou molette = zoomer, pivoter deux doigts = tourner dans le plan ---------- */
