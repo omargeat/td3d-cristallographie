@@ -116,3 +116,5 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .xrbarre{position:absolute;left:10px;right:10px;top:12px;display:flex;justify-content:space-between;gap:10px}
 .xrbarre button{border:0;background:rgba(255,255,255,.92);color:#16212e;font:inherit;font-weight:600;padding:10px 16px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .xraide{position:absolute;left:10px;right:10px;bottom:18px;margin:0 auto;max-width:34ch;text-align:center;background:rgba(12,16,20,.75);color:#fff;font-size:.85rem;padding:8px 12px;border-radius:12px;pointer-events:none}
+.reprise{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:0;background:var(--accent);color:var(--accent-ink);
+  font:inherit;font-weight:600;padding:12px 20px;border-radius:999px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}

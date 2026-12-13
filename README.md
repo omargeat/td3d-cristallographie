@@ -21,7 +21,8 @@ de l'énoncé (Ti et O, A et B…). La 3D aide à compter et à voir, sans donne
 
 ## Scanner une figure du TD
 
-- `scanner.html` et `scanner.js` : la page qui ouvre la caméra ; dès qu'une figure est reconnue (celle que vise le centre de l'image), sa page s'ouvre et la caméra s'éteint.
+- `scanner.html` et `scanner.js` : la page qui ouvre la caméra. Page 2 du TD (exercice 3, sept figures serrées) : la figure reconnue
+  s'affiche par-dessus la caméra, et viser la figure voisine la remplace. Autres pages : la page de la figure s'ouvre et la caméra s'éteint.
 - `reco.js` : la reconnaissance de la page visée, puis de la figure la plus proche du centre de l'image.
 - `reco-data.js` : les points de repère des pages 2, 3, 5, 7 et 8 du TD, produits par `tools/build-reco.js`.
   Les rectangles des figures y sont ceux des zones 3D du PDF. Si la mise en page du TD change, il faut les refaire.
@@ -39,7 +40,7 @@ Pour les refaire après une modification de `figures.js` : `pip install usd-core
 
 ## Numéro de version des fichiers
 
-Les pages appellent leurs fichiers avec un numéro (`td3d.js?v=3`). Il faut l'augmenter partout à chaque modification,
+Les pages appellent leurs fichiers avec un numéro (`td3d.js?v=4`). Il faut l'augmenter partout à chaque modification,
 sinon un téléphone peut garder une ancienne version en mémoire et afficher une page à moitié à jour.
 
 ## Licences
