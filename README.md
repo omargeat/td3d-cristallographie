@@ -40,7 +40,7 @@ Pour les refaire après une modification de `figures.js` : `pip install usd-core
 
 ## Numéro de version des fichiers
 
-Les pages appellent leurs fichiers avec un numéro (`td3d.js?v=5`). Il faut l'augmenter partout à chaque modification,
+Les pages appellent leurs fichiers avec un numéro (`td3d.js?v=6`). Il faut l'augmenter partout à chaque modification,
 sinon un téléphone peut garder une ancienne version en mémoire et afficher une page à moitié à jour.
 
 ## Licences

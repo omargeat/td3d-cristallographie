@@ -18,7 +18,7 @@ def vues(kind, a, b, c):
         return {'libre': [unit(a) + .5 * unit(b) + .4 * unit(c), c],
                 'axes': [['001', c, -a], ['100', a, c], ['110', a + b, c]]}
     if kind == 'hex':
-        return {'libre': [np.array([.5, -1, .45]), c],
+        return {'libre': [np.array([.866, .5, .4]), c],   # comme le site du cours : x vers soi un peu à gauche, y (à 120° de x) vers la droite
                 'axes': [['001', c, np.array([0, 1, 0.])], ['100', a, c], ['120', a + 2 * b, c]]}
 
 def boite(o, a, b, c):
