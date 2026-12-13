@@ -27,7 +27,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:
 .app{height:100%;max-width:1180px;margin:0 auto;padding:12px 0;display:grid;gap:10px;
   grid-template-rows:auto minmax(260px,1fr) auto;grid-template-columns:minmax(0,1fr)}
 header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;min-width:0}
-.back{font-size:.8rem;color:var(--accent);text-decoration:none;flex-basis:100%}
+.back{font-size:.8rem;color:var(--accent);text-decoration:none;flex:1 1 auto}
+.hbreak{flex-basis:100%;height:0}
 h1{margin:0;font-size:1.35rem;font-weight:600;letter-spacing:-.01em}
 h1 small{font-family:var(--font-mono);font-weight:400;font-size:.8rem;color:var(--muted);margin-left:8px;letter-spacing:0}
 .sub{margin:0;color:var(--muted);font-size:.88rem;min-width:0}
@@ -105,3 +106,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 .home h2{margin:22px 0 10px;padding-top:12px;border-top:1px solid var(--rule);font-size:.74rem;font-weight:500;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
 .home h2:first-child{margin-top:0}
 .home li a{font-weight:500}
+/* bouton de réalité augmentée : à droite de « Retour au menu », au-dessus du titre */
+.arbtn{margin-left:auto;display:flex;align-items:center;gap:5px;border:0;background:var(--accent);color:var(--accent-ink);
+  font:inherit;font-size:.78rem;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer}
+.arbtn svg{width:14px;height:14px;fill:currentColor}
+.facts.alerte{color:#d23f6f;font-family:var(--font-ui);font-size:.85rem}
+/* réalité augmentée sur Android : boutons et aide par-dessus l'image de la caméra */
+.xrcouche{position:fixed;inset:0;z-index:50;touch-action:none;font-family:var(--font-ui)}
+.xrbarre{position:absolute;left:10px;right:10px;top:12px;display:flex;justify-content:space-between;gap:10px}
+.xrbarre button{border:0;background:rgba(255,255,255,.92);color:#16212e;font:inherit;font-weight:600;padding:10px 16px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.xraide{position:absolute;left:10px;right:10px;bottom:18px;margin:0 auto;max-width:34ch;text-align:center;background:rgba(12,16,20,.75);color:#fff;font-size:.85rem;padding:8px 12px;border-radius:12px;pointer-events:none}

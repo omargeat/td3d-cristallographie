@@ -6,6 +6,7 @@
 (function(){
 'use strict';
 var ALL=window.TD3D_FIGURES||[];
+var AR_VERSION=1;   // à augmenter quand on refabrique les fichiers du dossier ar/ (tools/build-ar.py)
 
 function viewer(S,opt){
 opt=opt||{};
@@ -17,7 +18,7 @@ var DIST=5;
 if(!opt.video) document.title='TD3D '+S.titre;
 function h(tag,attrs,html){var e=document.createElement(tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(html!=null) e.innerHTML=html; return e;}
 var app=h('div',{'class':'app'});
-var header=h('header',{},'<a class="back" href="index.html">← Toutes les figures</a><h1></h1><p class="sub"></p>');
+var header=h('header',{},'<a class="back" href="index.html">← Retour au menu</a><i class="hbreak"></i><h1></h1><p class="sub"></p>');
 header.querySelector('h1').textContent=S.titre;
 header.querySelector('.sub').textContent=S.chapitre+(opt.video?'. Visez une autre figure pour en changer.':'');
 var stage=h('div',{'class':'stage'},'<canvas aria-label="Figure en trois dimensions"></canvas><div class="labels"></div><div class="legend"></div><div class="caption"></div>');
@@ -35,6 +36,26 @@ if(S.variante) panel.querySelector('#opts').appendChild(h('button',{id:'o-var'})
 if(opt.video){ // figure dessinée par-dessus l'image de la caméra
   stage.classList.add('ar'); stage.insertBefore(opt.video,canvas);
   panel.insertBefore(h('p',{'class':'facts'},'<a href="'+S.id+'.html">Ouvrir la figure seule, sans la caméra</a>'),panel.querySelector('.help'));
+}
+/* ---------- Réalité augmentée du téléphone : la figure est posée devant soi, on tourne autour ----------
+   iPhone et iPad : AR Quick Look (ar/<id>.usdz) ; Android : WebXR dans Chrome (lib/ar-android.js, three.js, licence MIT ; ar/<id>.glb).
+   Fichiers produits par tools/build-ar.py. Le bouton n'apparaît que sur téléphone et tablette. */
+var AR=(function(){var a=document.createElement('a');
+  if(a.relList&&a.relList.supports&&a.relList.supports('ar')) return 'ios';   // Safari sur iPhone et iPad
+  // Chrome et les autres navigateurs d'iPhone et d'iPad (l'iPad se présente comme un Mac, mais tactile) : le fichier .usdz s'ouvre dans AR Quick Look
+  var ua=navigator.userAgent; if(/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)) return 'ios-lien';
+  return /android/i.test(ua)?'android':null;})();
+var arModule=null;
+function chargerAR(){ if(!arModule) arModule=import('./lib/ar-android.js?v='+AR_VERSION); return arModule;}
+if(AR){var arb=h('button',{'class':'arbtn',type:'button'},'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 2.3 6.6 3.7L12 11.7 5.4 8 12 4.3ZM5 9.7l6 3.4v6.6l-6-3.4V9.7Zm8 10v-6.6l6-3.4v6.6l-6 3.4Z"/></svg>Voir en réalité augmentée');
+  arb.addEventListener('click',function(){
+    var url=new URL('ar/'+S.id+(AR==='android'?'.glb':'.usdz')+'?v='+AR_VERSION,location.href).href;
+    if(AR==='ios-lien'){location.href=url; return;}
+    if(AR==='ios'){var a=document.createElement('a'); a.setAttribute('rel','ar'); a.href=url; a.appendChild(document.createElement('img')); a.click(); return;}
+    chargerAR().then(function(m){return m.lancer(url);}).catch(function(){
+      if(!panel.querySelector('.alerte')) panel.insertBefore(h('p',{'class':'facts alerte'},'La réalité augmentée n\'a pas pu démarrer sur cet appareil. Dans Chrome, il faut « Services Google Play pour la RA », que Chrome propose d\'installer s\'il manque.'),panel.firstChild);});});
+  header.insertBefore(arb,header.querySelector('.hbreak'));   // sur la ligne de « Retour au menu », hors de la planche
+  if(AR==='android') setTimeout(chargerAR,800);   // chargé à l'avance : la réalité augmentée doit démarrer dans le geste du doigt
 }
 app.appendChild(header); app.appendChild(stage); app.appendChild(panel); document.body.appendChild(app);
 

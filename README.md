@@ -21,12 +21,30 @@ de l'énoncé (Ti et O, A et B…). La 3D aide à compter et à voir, sans donne
 
 ## Scanner une figure du TD
 
-- `scanner.html` et `scanner.js` : la page qui ouvre la caméra.
+- `scanner.html` et `scanner.js` : la page qui ouvre la caméra ; dès qu'une figure est reconnue (celle que vise le centre de l'image), sa page s'ouvre et la caméra s'éteint.
 - `reco.js` : la reconnaissance de la page visée, puis de la figure la plus proche du centre de l'image.
 - `reco-data.js` : les points de repère des pages 2, 3, 5, 7 et 8 du TD, produits par `tools/build-reco.js`.
   Les rectangles des figures y sont ceux des zones 3D du PDF. Si la mise en page du TD change, il faut les refaire.
 
+## Réalité augmentée du téléphone
+
+Sur téléphone et tablette, le bouton « Voir en réalité augmentée » (en haut, à droite de « Retour au menu ») pose la figure devant l'étudiant.
+- iPhone et iPad : AR Quick Look d'Apple, avec `ar/<id>.usdz` (Safari ; dans Chrome, le fichier s'ouvre aussi dans AR Quick Look).
+- Android : réalité augmentée dans Chrome (WebXR), par `lib/ar-android.js` et three.js (`lib/three-ar.min.js`, licence MIT), avec `ar/<id>.glb`.
+  La figure flotte à 45 cm devant le téléphone sans attendre qu'une surface soit repérée ; un doigt la tourne, deux doigts la zooment.
+
+Les modèles reprennent le dessin du site (atomes, traits, vue de départ) et ne portent que le numéro de la figure.
+Pour les refaire après une modification de `figures.js` : `pip install usd-core numpy`, puis `python3 tools/build-ar.py`
+(ou `python3 tools/build-ar.py ex3a` pour une seule figure). Augmenter ensuite `AR_VERSION` dans `td3d.js`.
+
 ## Numéro de version des fichiers
 
-Les pages appellent leurs fichiers avec un numéro (`td3d.js?v=2`). Il faut l'augmenter partout à chaque modification,
+Les pages appellent leurs fichiers avec un numéro (`td3d.js?v=3`). Il faut l'augmenter partout à chaque modification,
 sinon un téléphone peut garder une ancienne version en mémoire et afficher une page à moitié à jour.
+
+## Licences
+
+- **Code** (fichiers `.js`, `.html`, `.css`, `.py`) : licence MIT, voir `LICENSE`.
+- **Contenu pédagogique** (figures des exercices dans `figures.js` et `sources/`, modèles 3D du dossier `ar/`) : licence CC BY 4.0, voir `LICENSE-CONTENU.md`.
+  Réutilisation libre, à condition de citer « Olivier Margeat, Aix-Marseille Université ».
+- `lib/three-ar.min.js` : bibliothèque three.js, licence MIT de ses auteurs (`lib/LICENSE-three`).
