@@ -147,6 +147,23 @@ for sp, p, _ in at:
     for q in sorted([q for s2, q, _ in at if s2 == 'O'], key=lambda q: np.linalg.norm(q - p))[:2]: tr.append([p, q, 'liaison'])
 F.append(fiche('ex14', 'Exercice 14', CH4, {'O': ['O', 'anion'], 'H': ['H', 'hydrogene']}, at, tr, o, a, b, c, 'hex'))
 
+# repère du site conforme à la convention des dessins d'Olivier (x vers soi, y vers la droite, z en haut) : pour les mailles
+# dessinées avec une arête horizontale vers la droite, on renomme les axes (rotation de 90° autour de z, la maille reste en place) ;
+# l'image ne change pas, seuls les noms des axes (et les coordonnées) changent. tools/pdf3d/build_td.py (RENOMME) sait revenir à l'ancien repère.
+RENOMME = {'ex3b', 'ex3c', 'ex3d', 'ex3e', 'ex9'}
+RZ = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1.]])
+for f in F:
+    if f['id'] not in RENOMME: continue
+    ax = f['axes']; o = np.array(ax[0][:3]); la, lb = np.linalg.norm(ax[0][3:]), np.linalg.norm(ax[1][3:])
+    assert np.allclose(np.array(ax[0][3:]) / la, [1, 0, 0], atol=1e-3) and np.allclose(np.array(ax[1][3:]) / lb, [0, 1, 0], atol=1e-3)
+    P = lambda p: [round(float(x), 4) for x in o + RZ @ (np.array(p, float) - o) + [lb, 0, 0]]
+    D = lambda d: [round(float(x), 4) for x in RZ @ np.array(d, float)]
+    f['atomes'] = [[a[0]] + P(a[1:4]) for a in f['atomes']]
+    f['traits'] = [P(t[0:3]) + P(t[3:6]) + [t[6]] for t in f['traits']]
+    f['axes'] = [list(o) + [lb, 0, 0], list(o) + [0, la, 0], list(o) + list(ax[2][3:])]
+    f['axes'] = [[round(float(x), 4) for x in e] for e in f['axes']]
+    f['libre'] = [D(f['libre'][0]), D(f['libre'][1])]; f['vues'] = [[n, D(d), D(u)] for n, d, u in f['vues']]
+
 # vue 3D de départ = orientation du dessin du TD (calculée par tools/pdf3d/fit_vues.py, comme pour le PDF 3D) ;
 # le haut de l'écran est l'axe du cristal vertical sur le dessin (convention des dessins : x vers soi, y à droite, z en haut).
 _VD = json.load(open(os.path.join(ROOT, 'tools', 'pdf3d', 'vues_dessin.json')))

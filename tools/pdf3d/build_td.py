@@ -13,10 +13,19 @@ from pypdf.generic import ArrayObject, FloatObject
 SITE = '/home/claude/td3d-cristallographie'
 spec = importlib.util.spec_from_file_location('tdar', SITE + '/tools/build-ar.py'); T = importlib.util.module_from_spec(spec); spec.loader.exec_module(T)
 
-def figures():
+RENOMME = {'ex3b', 'ex3c', 'ex3d', 'ex3e', 'ex9'}   # axes renommés sur le site (tools/build_figures.py) : x vers soi, y à droite
+RZ = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1.]])
+def cadre_dessin(f):
+    """Figure du site ramenée à l'ancien repère (x le long de l'arête horizontale du dessin), celui de fit_vues.py et figures_td/."""
+    if f['id'] not in RENOMME: return f
+    o = np.array(f['axes'][0][:3]); lb = f['axes'][0][3]; Q = lambda p: list(o + RZ.T @ (np.array(p, float) - o - [lb, 0, 0]))
+    return dict(f, atomes=[[a[0]] + Q(a[1:4]) for a in f['atomes']], traits=[Q(t[0:3]) + Q(t[3:6]) + [t[6]] for t in f['traits']])
+
+def figures(cadre='site'):
     js = ("const vm=require('vm'),fs=require('fs');const c={window:{}};vm.createContext(c);"
           "vm.runInContext(fs.readFileSync(process.argv[1],'utf8'),c);console.log(JSON.stringify(c.window.TD3D_FIGURES));")
-    return {f['id']: f for f in json.loads(subprocess.run(['node', '-e', js, SITE + '/figures.js'], capture_output=True, text=True, check=True).stdout)}
+    F = {f['id']: f for f in json.loads(subprocess.run(['node', '-e', js, SITE + '/figures.js'], capture_output=True, text=True, check=True).stdout)}
+    return {k: cadre_dessin(f) for k, f in F.items()} if cadre == 'dessin' else F
 
 NOMS_TRAITS = {'maille': 'Aretes de la maille', 'maille2': 'Aretes de la seconde maille', 'fin': 'Traits fins', 'liaison': 'Liaisons'}
 MIROIR = set()   # (plus de miroir : avec la convention x vers soi, y à droite, les dessins du TD et le site concordent)   # dessins du TD en miroir du site (atome B en 1/3, 2/3, 1/2) : modèle retourné y -> -y

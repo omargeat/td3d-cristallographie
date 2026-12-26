@@ -1,7 +1,7 @@
 # vue de départ = orientation du dessin du TD : ajustement affine site -> dessin (O et images de trois vecteurs), puis vue orthographique la plus proche
 import json, numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt, PIL.Image as I
-from build_td import figures, T
-S3=3**.5; F=figures()
+from build_td import figures, T, RENOMME, RZ
+S3=3**.5; F=figures('dessin')   # ancien repère des dessins (voir RENOMME)
 X,Y,Z=np.eye(3); A1,A2=X,np.array([-.5,S3/2,0])   # convention d'Olivier pour ses dessins : x vers soi, y vers la droite, z en haut   # mailles hexagonales : modèle mis en miroir (y -> -y) pour retrouver le dessin du TD (atome B en 1/3, 2/3, 1/2)
 # (origine écran, [(vecteur site, image écran), x3]) en pixels des images grille_* (y vers le bas)
 C={'ex3a':((25,290),[(X,(275,0)),(.644*Z,(0,-210)),(Y,(100,-62))]),
@@ -24,7 +24,7 @@ def ajuste(fid):
 if __name__=='__main__':
     out={}; ids=list(C); fig,axs=plt.subplots(len(ids),3,figsize=(12,4*len(ids)))
     for i,fid in enumerate(ids):
-        M,o,n,up=ajuste(fid); out[fid]={'n':n.round(4).tolist(),'up':up.round(4).tolist()}; S=F[fid]
+        M,o,n,up=ajuste(fid); nn,uu=(RZ@n,RZ@up) if fid in RENOMME else (n,up); out[fid]={'n':nn.round(4).tolist(),'up':uu.round(4).tolist()}; S=F[fid]
         im=I.open(f'grille_{fid}.png'); ax=axs[i,0]; ax.imshow(im); ax.set_title(fid+' : site projeté sur le dessin'); ax.axis('off')
         for at in S['atomes']:
             p=M@np.array(at[1:4])+o; e=S['especes'][at[0]]; ax.plot(*p,'o',ms=7,mfc='none',mec=T.TEINTES[e['teinte']],mew=2)
