@@ -19,7 +19,10 @@ def figures():
     return {f['id']: f for f in json.loads(subprocess.run(['node', '-e', js, SITE + '/figures.js'], capture_output=True, text=True, check=True).stdout)}
 
 NOMS_TRAITS = {'maille': 'Aretes de la maille', 'maille2': 'Aretes de la seconde maille', 'fin': 'Traits fins', 'liaison': 'Liaisons'}
+MIROIR = {'ex3hc1', 'ex3hc2', 'ex14'}   # dessins du TD en miroir du site (atome B en 1/3, 2/3, 1/2) : modèle retourné y -> -y
 def objets(S):
+    m = np.array([1, -1, 1.]) if S['id'] in MIROIR else np.ones(3)
+    S = dict(S, atomes=[[a[0]] + list(np.array(a[1:4]) * m) for a in S['atomes']], traits=[list(np.array(t[0:3]) * m) + list(np.array(t[3:6]) * m) + [t[6]] for t in S['traits']])
     at = [(a[0], np.array(a[1:4], float)) for a in S['atomes']]
     pts = [p for _, p in at] + [np.array(t[0:3], float) for t in S['traits']] + [np.array(t[3:6], float) for t in S['traits']]
     c = (np.min(pts, 0) + np.max(pts, 0)) / 2; P = lambda p: (np.asarray(p, float) - c) * A
@@ -36,6 +39,8 @@ def objets(S):
 PLAN = {(2, 462, 118): 'ex3hc2', (2, 371, 117): 'ex3hc1', (2, 111, 414): 'ex3a', (2, 279, 410): 'ex3b', (2, 423, 307): 'ex3c',
         (2, 104, 280): 'ex3e', (2, 263, 281): 'ex3d', (3, 320, 212): 'ex4', (5, 320, 414): 'ex9', (7, 235, 49): 'ex13', (8, 101, 218): 'ex14'}
 
+VUES = json.load(open(os.path.join(ICI, 'vues_dessin.json')))   # vue de départ = orientation du dessin du TD (fit_vues.py)
+
 if __name__ == '__main__':
     src, dst = sys.argv[1], sys.argv[2]
     F = figures(); os.makedirs(ICI + '/u3d', exist_ok=True)
@@ -46,7 +51,7 @@ if __name__ == '__main__':
         idtf.ecrire(o, base + '.idtf')
         r = subprocess.run([idtf.CONV, '-i', base + '.idtf', '-o', base + '.u3d'], capture_output=True, text=True, env=env)
         R = float(max(np.linalg.norm(x[2], axis=1).max() for x in o))
-        modeles[fid] = (base + '.u3d', R, F[fid]['libre'][0], F[fid]['libre'][1])
+        V = VUES.get(fid, {'n': F[fid]['libre'][0], 'up': F[fid]['libre'][1]}); modeles[fid] = (base + '.u3d', R, V['n'], V['up'])
         print(fid, os.path.getsize(base + '.u3d') // 1024, 'ko', 'R=', round(R))
     w = PdfWriter(clone_from=src)
     for pi, page in enumerate(w.pages):
