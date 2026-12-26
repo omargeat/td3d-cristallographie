@@ -13,12 +13,13 @@ from pypdf.generic import ArrayObject, FloatObject
 SITE = '/home/claude/td3d-cristallographie'
 spec = importlib.util.spec_from_file_location('tdar', SITE + '/tools/build-ar.py'); T = importlib.util.module_from_spec(spec); spec.loader.exec_module(T)
 
-RENOMME = {'ex3b', 'ex3c', 'ex3d', 'ex3e', 'ex9'}   # axes renommés sur le site (tools/build_figures.py) : x vers soi, y à droite
-RZ = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1.]])
+RZ = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1.]]); RY2 = np.diag([-1, 1, -1.]); RZ2 = np.diag([-1, -1, 1.])
+RENOMME = {'ex3b': RZ, 'ex3d': RZ, 'ex3e': RZ, 'ex9': RZ, 'ex3c': RY2 @ RZ, 'ex13': RZ2}   # axes renommés sur le site (tools/build_figures.py) : x vers soi, y à droite, z en haut
 def cadre_dessin(f):
-    """Figure du site ramenée à l'ancien repère (x le long de l'arête horizontale du dessin), celui de fit_vues.py et figures_td/."""
+    """Figure du site ramenée à l'ancien repère (celui de fit_vues.py et figures_td/) : rotation inverse autour du centre de la maille."""
     if f['id'] not in RENOMME: return f
-    o = np.array(f['axes'][0][:3]); lb = f['axes'][0][3]; Q = lambda p: list(o + RZ.T @ (np.array(p, float) - o - [lb, 0, 0]))
+    G = RENOMME[f['id']]; ax = f['axes']; C = np.array(ax[0][:3]) + sum(np.array(e[3:]) for e in ax) / 2
+    Q = lambda p: list(C + G.T @ (np.array(p, float) - C))
     return dict(f, atomes=[[a[0]] + Q(a[1:4]) for a in f['atomes']], traits=[Q(t[0:3]) + Q(t[3:6]) + [t[6]] for t in f['traits']])
 
 def figures(cadre='site'):
