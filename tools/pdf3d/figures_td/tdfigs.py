@@ -47,7 +47,7 @@ def ex3a():
     for a, b in E: F.trait(*recale_seg('ex3a', P[a], P[b], 13, 13), 3.2)
     for k in (3, 6, 10, 11, 14, 7, 12, 4, 15): F.atome(P[k], 12.8, 'bandes', 3)
     for k in (13, 2, 8, 1, 5, 9): F.atome(P[k], 12.5, 'points', 3)
-    F.txt((34, 66), 'Ti', 12.5); F.txt((76, 195), 'O', 12.5); F.txt((392, 294), '(a)', 12.5)
+    F.etiq((34, 66), 'Ti', 12.5); F.etiq((76, 195), 'O', 12.5); F.txt((392, 294), '(a)', 12.5)
     return F
 
 # ---------------- exercice 3 (b) : KNbO3 pérovskite ----------------
@@ -61,7 +61,7 @@ def ex3b():
     for p in Nb: F.atome(S.colle(p), 10.5, 'croix', 3)
     for p in O: F.atome(S.colle(p), 11.5, 'points', 3)
     F.atome(S.colle(K[0]), 11, 'blanc', 3)
-    F.txt((55, 191), 'O', 12.5); F.txt((219, 187), 'K', 12.5); F.txt((139, 263), 'Nb', 12.5); F.txt((356, 320), '(b)', 12.5)
+    F.etiq((30, 191), 'O', 12.5); F.etiq((219, 187), 'K', 12.5); F.etiq((139, 263), 'Nb', 12.5); F.txt((356, 320), '(b)', 12.5)
     return F
 
 from base import F as SITE
@@ -80,10 +80,10 @@ def ex3c():
     L = [(ids[i], ids[j]) for i, j in L if {ids[i], ids[j]} not in [set(m) for m in maille] and (ids[i] in Su or ids[j] in Su)]
     for a, b in L: F.trait(*recale_seg('ex3c', P[a], P[b], R[a], R[b]), 3.0)
     for a, b in [(16, 30), (30, 26), (26, 29), (29, 16)]: F.trait(*recale_seg('ex3c', P[a], P[b], R[a], R[b], amp=3), 3.0, TIRETS)
-    for i in Cu: F.atome(P[i], 11, 'grille', 3)
-    for i in Fe: F.atome(P[i], 10, 'hachures', 3)
+    for i in Cu: F.atome(P[i], 11, 'noir', 3)
+    for i in Fe: F.atome(P[i], 10, 'gris', 3)
     for i in Su: F.atome(P[i], 9.5, 'ombre', 3)
-    F.txt((240, 57), 'Fe', 12.5); F.txt((321, 89), 'Cu', 12.5); F.txt((133, 116), 'S', 12.5); F.txt((163, 605), '(c)', 12.5)
+    F.etiq((225, 45), 'Fe', 12.5); F.etiq((300, 72), 'Cu', 12.5); F.etiq((150, 105), 'S', 12.5); F.txt((163, 605), '(c)', 12.5)
     print(' liaisons', len(L), L)
     return F
 
@@ -142,7 +142,7 @@ def ex3d():
     L = liste(ARETES + ' ' + MILIEUX + ' 111-002 111-022 111-202 111-020 111-200 111-220 133--044 133--224 133--042 133--222 '
               '313-224 313-404 313-222 313-402 331--242 331--422 331--420 331--240')
     F = manuel('ex3d', at, L, 7, 15)
-    F.txt((84, 279), 'A', 12.5, bbox=dict(fc='white', ec='none', pad=0)); F.txt((232, 338), 'B', 12.5); F.txt((405, 352), '(d)', 12.5)
+    F.etiq((110, 270), 'A', 12.5); F.etiq((225, 325), 'B', 12.5); F.txt((405, 352), '(d)', 12.5)
     return F
 
 @fig
@@ -152,7 +152,7 @@ def ex3e():
     L = liste(ARETES + ' ' + MILIEUX + ' 000-222 222--444 004-331 331--440 404-131 131--040 222-400 044--222 '
               '022-200 024-202 224-402 220-402 ' + EX3E_TIRETS)
     F = manuel('ex3e', at, L, 7, 16)
-    F.txt((188, 52), 'A', 12.5); F.txt((349, 108), 'B', 12.5); F.txt((410, 355), '(e)', 12.5)
+    F.etiq((205, 50), 'A', 12.5); F.etiq((330, 104), 'B', 12.5); F.txt((410, 355), '(e)', 12.5)
     return F
 EX3E_TIRETS = '422--113 022--240 022--311 042--224 042--131 042--133 224--133 202--311 220--331 240--422 242--424 242--333 313--333 131--311 444--333'
 
@@ -264,21 +264,23 @@ def ex13():
 @fig
 def ex14():
     F = Fig('ex14')
-    O = dict(hbg=(209, 24), hbd=(452, 22), hag=(119, 72), hc=(234, 96), had=(358, 80), mc=(237, 234), mb=(210, 267), mg=(114, 294), md=(357, 300),
-             ld=(453, 243), bd=(454, 334), bc=(212, 336), bag=(120, 394), bad=(360, 394))
-    H = dict(h1=(178, 96), h2=(221, 63), h3=(293, 89), h4=(235, 161), h5=(177, 263), h6=(293, 264), h7=(213, 304), h8=(119, 339), h9=(358, 338), lh=(450, 291))
+    # colonnes verticales alignées et face du haut = face du bas translatée (l'original scanné penche par endroits)
+    xg, xd, xb, xa, xc, dy = 118, 358, 452, 211, 235, 314
+    O = dict(hbg=(xa, 336 - dy), hbd=(xb, 334 - dy), hag=(xg, 394 - dy), hc=(xc, 96), had=(xd, 394 - dy), mc=(xc, 234), mb=(xa, 267), mg=(xg, 294),
+             md=(xd, 300), ld=(xb, 243), bd=(xb, 334), bc=(xa, 336), bag=(xg, 394), bad=(xd, 394))
+    H = dict(h1=(178, 92), h2=(221, 61), h3=(293, 87), h4=(xc, 161), h5=(177, 263), h6=(293, 264), h7=(xa, 304), h8=(xg, 339), h9=(xd, 338), lh=(xb, 291))
     P = {**O, **H}; R = {**{k: 18.5 for k in O}, **{k: 12 for k in H}}
     plein = [('hag', 'hbg'), ('hbg', 'hbd'), ('hbd', 'had'), ('hag', 'had'), ('hag', 'h1'), ('h1', 'hc'), ('hc', 'h3'), ('h3', 'had'), ('hbg', 'h2'), ('h2', 'hc'),
              ('hc', 'h4'), ('h4', 'mc'), ('mc', 'h5'), ('h5', 'mg'), ('mc', 'h6'), ('h6', 'md'), ('mb', 'h7'), ('h7', 'bc'),
              ('hag', 'mg'), ('mg', 'h8'), ('h8', 'bag'), ('had', 'md'), ('md', 'h9'), ('h9', 'bad'), ('hbd', 'ld'), ('ld', 'lh'), ('lh', 'bd'),
              ('bag', 'bad'), ('bad', 'bd'), ('bc', 'bd'), ('bc', 'bag'), ('bc', 'bad'), ('hbg', 'mb'), ('hbg', 'had')]
-    for a, b in plein: F.trait(*recale_seg('ex14', P[a], P[b], R[a], R[b], amp=4), 2.4)
+    for a, b in plein: F.trait(P[a], P[b], 2.4)
     LONGS = (0, (9.3, 9)); F.trait((333.5, 43), (333.5, 352), 2.4, LONGS, z=1); F.trait((233.5, 231), (233.5, 361), 2.4, LONGS, z=1)
     for k, p in O.items(): F.atome(p, 18.5, 'noir', 1)
     for k, p in H.items(): F.atome(p, 12, 'points', 2.4)
     F.fleche((67, 80), (67, 388), 2.4, ms=7, deux=True); F.fleche((122, 443), (358, 443), 2.4, ms=7, deux=True)
     t = lambda p, s: F.ax.text(p[0], p[1], s, fontproperties=_FP(family='Liberation Serif', weight='bold'), fontsize=10, ha='center', va='center', zorder=9)
-    t((10, 233), 'c'); t((218, 420), 'a'); t((508, 245), 'O'); t((510, 290), 'H'); t((510, 333), 'O')
+    t((46, 233), 'c'); t((218, 420), 'a'); t((508, 245), 'O'); t((510, 290), 'H'); t((510, 333), 'O')
     return F
 
 if __name__ == '__main__':

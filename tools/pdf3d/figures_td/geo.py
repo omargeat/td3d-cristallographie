@@ -42,6 +42,7 @@ class Fig:
         pts = list(pts) + ([pts[0]] if ferme else []); x, y = zip(*pts)
         self.ax.plot(x, y, color=c, lw=self.L(lw), ls=ls, solid_capstyle='round', solid_joinstyle='round', dash_capstyle='butt', zorder=z)
     def atome(self, p, r, style, lw=3, z=5):
+        self.__dict__.setdefault('atomes', []).append((np.asarray(p, float), r))
         ax = self.ax; e = self.L(lw)
         if style == 'noir': ax.add_patch(Circle(p, r, fc='black', ec='black', lw=e, zorder=z))
         elif style == 'blanc': ax.add_patch(Circle(p, r, fc='white', ec='black', lw=e, zorder=z))
@@ -91,7 +92,39 @@ class Fig:
     def fleche(self, a, b, lw, ms=10, style='-|>', c='black', z=4, deux=False):
         st = ('<|-|>' if deux else style)
         self.ax.add_patch(FancyArrowPatch(a, b, arrowstyle=st, mutation_scale=ms, lw=self.L(lw), color=c, shrinkA=0, shrinkB=0, zorder=z, joinstyle='miter'))
+    def etiq(self, pref, t, size, font=BOOK):
+        """Étiquette d'atome placée automatiquement à côté de l'atome le plus proche de pref, là où elle ne recouvre
+        ni trait ni atome (placement fait à l'enregistrement)."""
+        self.__dict__.setdefault('etiqs', []).append((np.asarray(pref, float), t, size, font))
+    def _placer(self):
+        import io
+        E = self.__dict__.get('etiqs', [])
+        if not E: return
+        dpi = 72 * K; buf = io.BytesIO(); self.fig.savefig(buf, format='png', dpi=dpi, facecolor='white'); buf.seek(0)
+        im = cv2.imdecode(np.frombuffer(buf.getvalue(), np.uint8), cv2.IMREAD_UNCHANGED)
+        encre = im[:, :, :3].min(axis=2) < 200
+        encre = cv2.resize(encre.astype(np.uint8), (self.w, self.h), interpolation=cv2.INTER_NEAREST) > 0
+        encre = cv2.dilate(encre.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        R = self.fig.canvas.get_renderer() if hasattr(self.fig.canvas, 'get_renderer') else None
+        for pref, t, size, font in E:
+            fp = font.copy(); fp.set_size(size)
+            tx = self.ax.text(0, 0, t, fontproperties=fp); self.fig.canvas.draw(); bb = tx.get_window_extent(); tx.remove()
+            sx = self.w / self.fig.bbox.width; hw, hh = bb.width * sx / 2 + 1, bb.height * sx / 2 + 1
+            c, r = min(self.atomes, key=lambda a: np.linalg.norm(a[0] - pref))
+            best = None
+            for ang in np.radians(np.arange(0, 360, 10)):
+                u = np.array([np.cos(ang), np.sin(ang)])
+                for extra in (2, 5, 9, 14, 20):
+                    q = c + u * (r + extra + abs(u[0]) * hw + abs(u[1]) * hh)
+                    x0, x1, y0, y1 = int(q[0] - hw), int(q[0] + hw), int(q[1] - hh), int(q[1] + hh)
+                    if x0 < 1 or y0 < 1 or x1 >= self.w - 1 or y1 >= self.h - 1: continue
+                    s = encre[y0:y1, x0:x1].sum() * 10 + np.linalg.norm(q - pref) * .3 + extra * .5
+                    if best is None or s < best[0]: best = (s, q, (x0, x1, y0, y1))
+            s, q, (x0, x1, y0, y1) = best
+            self.ax.text(q[0], q[1], t, fontproperties=fp, ha='center', va='center', zorder=9)
+            encre[y0:y1, x0:x1] = True
     def sauve(self, chemin):
+        self._placer()
         self.fig.savefig(chemin, transparent=True); plt.close(self.fig)
 
 def compare(fid, pdf, out):

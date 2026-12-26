@@ -6,7 +6,7 @@
 (function(){
 'use strict';
 var ALL=window.TD3D_FIGURES||[];
-var AR_VERSION=4;   // à augmenter quand on refabrique les fichiers du dossier ar/ (tools/build-ar.py)
+var AR_VERSION=5;   // à augmenter quand on refabrique les fichiers du dossier ar/ (tools/build-ar.py)
 
 function viewer(S,opt){
 opt=opt||{};
