@@ -6,7 +6,7 @@ import sys, os, json, math, subprocess, importlib.util, numpy as np
 ICI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, ICI)
 import idtf
 from idtf import A
-from swap import annotation, N_
+from swap import annotation, apparence_vide, N_
 from pypdf import PdfWriter, PdfReader
 from pypdf.generic import ArrayObject, FloatObject
 
@@ -72,7 +72,17 @@ if __name__ == '__main__':
         R = float(max(np.linalg.norm(x[2], axis=1).max() for x in o))
         modeles[fid] = (base + '.u3d', R, tuple(n), (0, 0, 1))
         print(fid, os.path.getsize(base + '.u3d') // 1024, 'ko', 'R=', round(R))
-    w = PdfWriter(clone_from=src)
+    # figures redessinées au trait (vecto/vec_<id>.pdf, tdfigs.py) posées dans la page, sous les zones 3D :
+    # elles remplacent les images d'origine (JPEG flous dans Aperçu) ; la zone 3D a une apparence transparente avant le clic
+    import pymupdf
+    d = pymupdf.open(src)
+    for pn in range(len(d)):
+        for a in d[pn].annots() or []:
+            if a.type[1] != '3D': continue
+            r = a.rect; H = d[pn].rect.height; k = (pn + 1, round(r.x0), round(H - r.y1))
+            d[pn].show_pdf_page(r, pymupdf.open(os.path.join(ICI, 'vecto', f'vec_{PLAN[k]}.pdf')), 0)
+    tmp = dst + '.tmp.pdf'; d.save(tmp, garbage=3, deflate=True); d.close()
+    w = PdfWriter(clone_from=tmp)
     for pi, page in enumerate(w.pages):
         annots = page['/Annots'].get_object() if '/Annots' in page else None
         if not annots: continue
@@ -83,7 +93,8 @@ if __name__ == '__main__':
             fid = PLAN[k]; f, R, n, up = modeles[fid]
             cadre = old['/Rect']
             if k in RECADRE: cadre = ArrayObject(FloatObject(a + b) for a, b in zip(rect, RECADRE[k]))
-            annots[idx] = annotation(w, page, cadre, f, R, n, up, fid, old['/AP'])   # même image avant le clic que l'original
+            cr = [float(x) for x in cadre]
+            annots[idx] = annotation(w, page, cadre, f, R, n, up, fid, apparence_vide(w, cr))   # transparente : on voit la figure de la page
             print('remplacé', k, fid)
     # symbole 3D cliquable : ouvre la figure sur le site (pour qui n'a pas Acrobat : aperçu du Mac, navigateur, Ametice)
     from pypdf.generic import DictionaryObject, NameObject as Nm, NumberObject, TextStringObject
@@ -97,4 +108,4 @@ if __name__ == '__main__':
         page['/Annots'].get_object().append(w._add_object(lien)); print('lien', pg, url)
     import io
     t = io.BytesIO(); w.write(t); t.seek(0); w2 = PdfWriter(); w2.append(PdfReader(t)); w2.write(dst)
-    print(dst, os.path.getsize(dst) // 1024, 'ko')
+    os.remove(tmp); print(dst, os.path.getsize(dst) // 1024, 'ko')

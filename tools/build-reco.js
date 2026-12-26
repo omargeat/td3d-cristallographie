@@ -14,9 +14,10 @@ const PAGES={
   7:[{id:'ex13',x0:235,y0:645,x1:377,y1:793}],
   8:[{id:'ex14',x0:101,y0:471,x1:277,y1:624}]
 };
-// nombre de points de repère par page, quand il diffère du réglage général : 2400 pour toutes les pages à figures,
+// nombre de points de repère par page, quand il diffère du réglage général : 2400 pour les pages à figures, 3600 pour la page 2
+// (figures redessinées au trait : moins de points saillants qu'avec les images scannées ; 66/66 vues simulées reconnues),
 // plus sûr pour les figures en traits fins et pour distinguer les sept figures serrées de la page 2
-const NPTS={2:2400,3:2400,5:2400,7:2400,8:2400};
+const NPTS={2:3600,3:2400,5:2400,7:2400,8:2400};
 (async()=>{const dir=process.argv[2], out=[];
   for(const p of Object.keys(PAGES)){
     const {data,info}=await sharp(path.join(dir,'p-'+String(p).padStart(2,'0')+'.png')).greyscale().raw().toBuffer({resolveWithObject:true});
