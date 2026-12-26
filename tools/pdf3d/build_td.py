@@ -10,7 +10,7 @@ from swap import annotation, N_
 from pypdf import PdfWriter, PdfReader
 from pypdf.generic import ArrayObject, FloatObject
 
-SITE = os.path.dirname(os.path.dirname(ICI))   # racine du dépôt du TD
+SITE = '/home/claude/td3d-cristallographie'
 spec = importlib.util.spec_from_file_location('tdar', SITE + '/tools/build-ar.py'); T = importlib.util.module_from_spec(spec); spec.loader.exec_module(T)
 
 def figures():
@@ -51,6 +51,8 @@ def objets(S, Q=np.eye(3)):
 PLAN = {(2, 462, 118): 'ex3hc2', (2, 371, 117): 'ex3hc1', (2, 111, 414): 'ex3a', (2, 279, 410): 'ex3b', (2, 423, 307): 'ex3c',
         (2, 104, 280): 'ex3e', (2, 263, 281): 'ex3d', (3, 320, 212): 'ex4', (5, 320, 414): 'ex9', (7, 235, 49): 'ex13', (8, 101, 218): 'ex14'}
 
+# cadre 3D réduit (dx0, dy0, dx1, dy1 en points) pour que le symbole 3D voisin reste hors de la 3D, visible et cliquable une fois la 3D activée
+RECADRE = {(3, 320, 212): (0, 4, 0, 0)}
 SITE_URL = 'https://omargeat.github.io/td3d-cristallographie/'
 # symboles 3D de la page (cadre en points, origine en haut à gauche) -> page du site ; page 2 : un symbole pour les figures (a) à (e), un pour le hc
 LIENS = [(2, (59, 424, 85, 450), 'index.html#ex3a'), (2, (446, 726, 471, 751), 'index.html#ex3hc1'), (3, (416, 629, 442, 655), 'ex4.html'),
@@ -60,7 +62,7 @@ VUES = json.load(open(os.path.join(ICI, 'vues_dessin.json')))   # vue de départ
 if __name__ == '__main__':
     src, dst = sys.argv[1], sys.argv[2]
     F = figures(); os.makedirs(ICI + '/u3d', exist_ok=True)
-    L = os.environ.get('U3D_LIBDIR', '/home/claude/ext/u3d-inst/lib'); env = dict(os.environ, LD_LIBRARY_PATH=L, U3D_LIBDIR=L, LC_ALL='en_US.UTF-8')
+    env = dict(os.environ, LD_LIBRARY_PATH='/home/claude/ext/u3d-inst/lib', U3D_LIBDIR='/home/claude/ext/u3d-inst/lib', LC_ALL='en_US.UTF-8')
     modeles = {}
     for fid in sorted(set(PLAN.values())):
         V = VUES.get(fid, {'n': F[fid]['libre'][0], 'up': F[fid]['libre'][1]}); Q, n = redresser(V['n'], V['up'])
@@ -79,7 +81,9 @@ if __name__ == '__main__':
             if old.get('/Subtype') != '/3D': continue
             rect = [float(x) for x in old['/Rect']]; k = (pi + 1, round(rect[0]), round(rect[1]))
             fid = PLAN[k]; f, R, n, up = modeles[fid]
-            annots[idx] = annotation(w, page, old['/Rect'], f, R, n, up, fid, old['/AP'])   # même image avant le clic que l'original
+            cadre = old['/Rect']
+            if k in RECADRE: cadre = ArrayObject(FloatObject(a + b) for a, b in zip(rect, RECADRE[k]))
+            annots[idx] = annotation(w, page, cadre, f, R, n, up, fid, old['/AP'])   # même image avant le clic que l'original
             print('remplacé', k, fid)
     # symbole 3D cliquable : ouvre la figure sur le site (pour qui n'a pas Acrobat : aperçu du Mac, navigateur, Ametice)
     from pypdf.generic import DictionaryObject, NameObject as Nm, NumberObject, TextStringObject
