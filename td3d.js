@@ -216,6 +216,6 @@ else if(liste){ // page d'accueil : une rubrique par chapitre, dans l'ordre du T
   var chap=null, ul=null;
   ALL.forEach(function(s){
     if(s.chapitre!==chap){chap=s.chapitre; var h2=document.createElement('h2'); h2.textContent=chap; liste.appendChild(h2); ul=document.createElement('ul'); liste.appendChild(ul);}
-    var li=document.createElement('li'), a=document.createElement('a'); a.href=s.id+'.html'; a.textContent=s.titre; li.appendChild(a); ul.appendChild(li);});
+    var li=document.createElement('li'), a=document.createElement('a'); li.id=s.id; a.href=s.id+'.html'; a.textContent=s.titre; li.appendChild(a); ul.appendChild(li);});
 }
 })();

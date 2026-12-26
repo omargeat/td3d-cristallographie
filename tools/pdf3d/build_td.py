@@ -10,7 +10,7 @@ from swap import annotation, N_
 from pypdf import PdfWriter, PdfReader
 from pypdf.generic import ArrayObject, FloatObject
 
-SITE = '/home/claude/td3d-cristallographie'
+SITE = os.path.dirname(os.path.dirname(ICI))   # racine du dépôt du TD
 spec = importlib.util.spec_from_file_location('tdar', SITE + '/tools/build-ar.py'); T = importlib.util.module_from_spec(spec); spec.loader.exec_module(T)
 
 def figures():
@@ -51,12 +51,16 @@ def objets(S, Q=np.eye(3)):
 PLAN = {(2, 462, 118): 'ex3hc2', (2, 371, 117): 'ex3hc1', (2, 111, 414): 'ex3a', (2, 279, 410): 'ex3b', (2, 423, 307): 'ex3c',
         (2, 104, 280): 'ex3e', (2, 263, 281): 'ex3d', (3, 320, 212): 'ex4', (5, 320, 414): 'ex9', (7, 235, 49): 'ex13', (8, 101, 218): 'ex14'}
 
+SITE_URL = 'https://omargeat.github.io/td3d-cristallographie/'
+# symboles 3D de la page (cadre en points, origine en haut à gauche) -> page du site ; page 2 : un symbole pour les figures (a) à (e), un pour le hc
+LIENS = [(2, (59, 424, 85, 450), 'index.html#ex3a'), (2, (446, 726, 471, 751), 'index.html#ex3hc1'), (3, (416, 629, 442, 655), 'ex4.html'),
+         (5, (492, 398, 518, 424), 'ex9.html'), (7, (413, 713, 439, 739), 'ex13.html'), (8, (279, 597, 305, 623), 'ex14.html')]
 VUES = json.load(open(os.path.join(ICI, 'vues_dessin.json')))   # vue de départ = orientation du dessin du TD (fit_vues.py)
 
 if __name__ == '__main__':
     src, dst = sys.argv[1], sys.argv[2]
     F = figures(); os.makedirs(ICI + '/u3d', exist_ok=True)
-    env = dict(os.environ, LD_LIBRARY_PATH='/home/claude/ext/u3d-inst/lib', U3D_LIBDIR='/home/claude/ext/u3d-inst/lib', LC_ALL='en_US.UTF-8')
+    L = os.environ.get('U3D_LIBDIR', '/home/claude/ext/u3d-inst/lib'); env = dict(os.environ, LD_LIBRARY_PATH=L, U3D_LIBDIR=L, LC_ALL='en_US.UTF-8')
     modeles = {}
     for fid in sorted(set(PLAN.values())):
         V = VUES.get(fid, {'n': F[fid]['libre'][0], 'up': F[fid]['libre'][1]}); Q, n = redresser(V['n'], V['up'])
@@ -77,6 +81,16 @@ if __name__ == '__main__':
             fid = PLAN[k]; f, R, n, up = modeles[fid]
             annots[idx] = annotation(w, page, old['/Rect'], f, R, n, up, fid, old['/AP'])   # même image avant le clic que l'original
             print('remplacé', k, fid)
+    # symbole 3D cliquable : ouvre la figure sur le site (pour qui n'a pas Acrobat : aperçu du Mac, navigateur, Ametice)
+    from pypdf.generic import DictionaryObject, NameObject as Nm, NumberObject, TextStringObject
+    for pg, (x0, y0, x1, y1), url in LIENS:
+        page = w.pages[pg - 1]
+        if '/Annots' not in page: page[Nm('/Annots')] = ArrayObject()
+        H = float(page.mediabox.height)
+        lien = DictionaryObject({Nm('/Type'): Nm('/Annot'), Nm('/Subtype'): Nm('/Link'), Nm('/Rect'): ArrayObject(FloatObject(v) for v in (x0, H - y1, x1, H - y0)),
+                                 Nm('/Border'): ArrayObject([NumberObject(0)] * 3), Nm('/H'): Nm('/I'),
+                                 Nm('/A'): DictionaryObject({Nm('/S'): Nm('/URI'), Nm('/URI'): TextStringObject(SITE_URL + url)})})
+        page['/Annots'].get_object().append(w._add_object(lien)); print('lien', pg, url)
     import io
     t = io.BytesIO(); w.write(t); t.seek(0); w2 = PdfWriter(); w2.append(PdfReader(t)); w2.write(dst)
     print(dst, os.path.getsize(dst) // 1024, 'ko')
