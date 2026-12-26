@@ -5,16 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TD3D Cristallographie</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="td3d.css?v=6">
+<link rel="stylesheet" href="td3d.css?v=7">
 </head>
 <body>
 <main class="home">
 <h1>TD3D Cristallographie</h1>
 <p>Les figures du TD de cristallochimie, à manipuler en 3D sur téléphone, tablette ou ordinateur.</p>
-<a class="lien" href="scanner.html">Scanner une figure du TD</a>
+<a class="lien" id="scanner" href="scanner.html">Scanner une figure du TD</a>
+<script>/* le scanner ne sert que sur téléphone et tablette (écran tactile) : masqué sur ordinateur */
+if(window.matchMedia&&!matchMedia('(any-pointer: coarse)').matches) document.getElementById('scanner').hidden=true;</script>
 <div id="liste"></div>
 </main>
-<script src="figures.js?v=6"></script>
-<script src="td3d.js?v=6"></script>
+<script src="figures.js?v=7"></script>
+<script src="td3d.js?v=7"></script>
 </body>
 </html>

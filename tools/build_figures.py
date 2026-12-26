@@ -147,6 +147,17 @@ for sp, p, _ in at:
     for q in sorted([q for s2, q, _ in at if s2 == 'O'], key=lambda q: np.linalg.norm(q - p))[:2]: tr.append([p, q, 'liaison'])
 F.append(fiche('ex14', 'Exercice 14', CH4, {'O': ['O', 'anion'], 'H': ['H', 'hydrogene']}, at, tr, o, a, b, c, 'hex'))
 
+# vue 3D de départ = orientation du dessin du TD (calculée par tools/pdf3d/fit_vues.py, comme pour le PDF 3D) ;
+# le haut de l'écran est l'axe du cristal vertical sur le dessin. Mailles hexagonales : le dessin du TD est le miroir du modèle
+# (atome intérieur en 1/3, 2/3, 1/2), on prend donc la vue miroir (y -> -y), qui montre la maille vue de dessus du même côté.
+_VD = json.load(open(os.path.join(ROOT, 'tools', 'pdf3d', 'vues_dessin.json')))
+for f in F:
+    if f['id'] not in _VD: continue
+    n, up = np.array(_VD[f['id']]['n'], float), np.array(_VD[f['id']]['up'], float)
+    if f['id'] in ('ex3hc1', 'ex3hc2', 'ex14'): n[1], up[1] = -n[1], -up[1]
+    k = int(np.argmax(abs(up))); e = np.zeros(3); e[k] = np.sign(up[k])
+    f['libre'] = [[round(float(x), 4) for x in n / np.linalg.norm(n)], [round(float(x), 4) for x in e]]
+
 open(os.path.join(ROOT, 'figures.js'), 'w', encoding='utf8').write(
     '/* Fichier produit par tools/build_figures.py : ne pas modifier à la main. Longueurs en unités du paramètre a. */\n'
     'window.TD3D_FIGURES=' + json.dumps(F, ensure_ascii=False, separators=(',', ':')) + ';\n')
