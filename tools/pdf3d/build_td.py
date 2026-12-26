@@ -20,9 +20,21 @@ def figures():
 
 NOMS_TRAITS = {'maille': 'Aretes de la maille', 'maille2': 'Aretes de la seconde maille', 'fin': 'Traits fins', 'liaison': 'Liaisons'}
 MIROIR = {'ex3hc1', 'ex3hc2', 'ex14'}   # dessins du TD en miroir du site (atome B en 1/3, 2/3, 1/2) : modèle retourné y -> -y
-def objets(S):
+def redresser(n, up):
+    """L'outil Toupie d'Acrobat garde l'axe z du modèle vertical à l'écran : si le haut du dessin est un autre axe du cristal,
+    la figure « saute » au premier geste. On tourne donc le modèle (rotation Q du cube) pour que l'axe du cristal vertical
+    sur le dessin devienne z, et la vue de départ a pour haut exactement z."""
+    import itertools
+    up = np.asarray(up, float); k = int(np.argmax(abs(up))); e = np.zeros(3); e[k] = np.sign(up[k])
+    for p in itertools.permutations(range(3)):
+        for sg in itertools.product((1, -1), repeat=3):
+            Q = np.zeros((3, 3))
+            for i in range(3): Q[i, p[i]] = sg[i]
+            if np.linalg.det(Q) > 0 and np.allclose(Q @ e, [0, 0, 1]): return Q, Q @ np.asarray(n, float)
+def objets(S, Q=np.eye(3)):
     m = np.array([1, -1, 1.]) if S['id'] in MIROIR else np.ones(3)
-    S = dict(S, atomes=[[a[0]] + list(np.array(a[1:4]) * m) for a in S['atomes']], traits=[list(np.array(t[0:3]) * m) + list(np.array(t[3:6]) * m) + [t[6]] for t in S['traits']])
+    tr = lambda p: Q @ (np.asarray(p, float) * m)
+    S = dict(S, atomes=[[a[0]] + list(tr(a[1:4])) for a in S['atomes']], traits=[list(tr(t[0:3])) + list(tr(t[3:6])) + [t[6]] for t in S['traits']])
     at = [(a[0], np.array(a[1:4], float)) for a in S['atomes']]
     pts = [p for _, p in at] + [np.array(t[0:3], float) for t in S['traits']] + [np.array(t[3:6], float) for t in S['traits']]
     c = (np.min(pts, 0) + np.max(pts, 0)) / 2; P = lambda p: (np.asarray(p, float) - c) * A
@@ -47,11 +59,12 @@ if __name__ == '__main__':
     env = dict(os.environ, LD_LIBRARY_PATH='/home/claude/ext/u3d-inst/lib', U3D_LIBDIR='/home/claude/ext/u3d-inst/lib', LC_ALL='en_US.UTF-8')
     modeles = {}
     for fid in sorted(set(PLAN.values())):
-        o = objets(F[fid]); base = f'{ICI}/u3d/{fid}'
+        V = VUES.get(fid, {'n': F[fid]['libre'][0], 'up': F[fid]['libre'][1]}); Q, n = redresser(V['n'], V['up'])
+        o = objets(F[fid], Q); base = f'{ICI}/u3d/{fid}'
         idtf.ecrire(o, base + '.idtf')
         r = subprocess.run([idtf.CONV, '-i', base + '.idtf', '-o', base + '.u3d'], capture_output=True, text=True, env=env)
         R = float(max(np.linalg.norm(x[2], axis=1).max() for x in o))
-        V = VUES.get(fid, {'n': F[fid]['libre'][0], 'up': F[fid]['libre'][1]}); modeles[fid] = (base + '.u3d', R, V['n'], V['up'])
+        modeles[fid] = (base + '.u3d', R, tuple(n), (0, 0, 1))
         print(fid, os.path.getsize(base + '.u3d') // 1024, 'ko', 'R=', round(R))
     w = PdfWriter(clone_from=src)
     for pi, page in enumerate(w.pages):
