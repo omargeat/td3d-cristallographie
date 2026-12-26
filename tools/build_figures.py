@@ -119,6 +119,8 @@ F.append(fiche('ex9', 'Exercice 9', CH3, {'O': ['O²⁻', 'anion'], 'Mg': ['Mg²
 
 # --- Exercice 13 : graphite. La maille seule, avec les 15 atomes de l'énoncé ; les feuillets étendus sont une variante (bouton)
 ag, cg = 2.46, 6.69; a = np.array([ag, 0, 0]); b = np.array([-ag / 2, ag * S3 / 2, 0]); c = np.array([0, 0, cg]); o = np.zeros(3)
+# maille tournée de 120° autour de c (symétrie du graphite : même cristal) pour que, dans la vue du dessin, x vienne vers soi un peu à gauche
+R120 = np.array([[-.5, -S3 / 2, 0], [S3 / 2, -.5, 0], [0, 0, 1]]); a, b = R120 @ a, R120 @ b
 def dans_hexagone(p, k):
     s = S3 / 2
     return all(abs(p[0] * n[0] + p[1] * n[1]) <= s * k * ag + 1e-6 for n in ([s, -.5], [s, .5], [0, -1]))
@@ -153,8 +155,7 @@ F.append(fiche('ex14', 'Exercice 14', CH4, {'O': ['O', 'anion'], 'H': ['H', 'hyd
 RZ = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1.]])                       # 90° autour de z
 RY2 = np.diag([-1, 1, -1.]); RZ2 = np.diag([-1, -1, 1.])                    # 180° autour de y, autour de z
 RENOMME = {'ex3b': RZ, 'ex3d': RZ, 'ex3e': RZ, 'ex9': RZ,
-           'ex3c': RY2 @ RZ,       # (c) : la 3D est retournée pour coller au dessin ; on renomme aussi pour garder z en haut
-           'ex13': RZ2}            # graphite : x vers soi
+           'ex3c': RY2 @ RZ}       # (c) : la 3D est retournée pour coller au dessin ; on renomme aussi pour garder z en haut
 for f in F:
     if f['id'] not in RENOMME: continue
     G = RENOMME[f['id']]; ax = f['axes']; o = np.array(ax[0][:3]); C = o + sum(np.array(e[3:]) for e in ax) / 2   # rotation autour du centre de la maille

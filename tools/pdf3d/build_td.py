@@ -14,7 +14,7 @@ SITE = '/home/claude/td3d-cristallographie'
 spec = importlib.util.spec_from_file_location('tdar', SITE + '/tools/build-ar.py'); T = importlib.util.module_from_spec(spec); spec.loader.exec_module(T)
 
 RZ = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1.]]); RY2 = np.diag([-1, 1, -1.]); RZ2 = np.diag([-1, -1, 1.])
-RENOMME = {'ex3b': RZ, 'ex3d': RZ, 'ex3e': RZ, 'ex9': RZ, 'ex3c': RY2 @ RZ, 'ex13': RZ2}   # axes renommés sur le site (tools/build_figures.py) : x vers soi, y à droite, z en haut
+RENOMME = {'ex3b': RZ, 'ex3d': RZ, 'ex3e': RZ, 'ex9': RZ, 'ex3c': RY2 @ RZ}   # axes renommés sur le site (tools/build_figures.py) : x vers soi, y à droite, z en haut
 def cadre_dessin(f):
     """Figure du site ramenée à l'ancien repère (celui de fit_vues.py et figures_td/) : rotation inverse autour du centre de la maille."""
     if f['id'] not in RENOMME: return f
