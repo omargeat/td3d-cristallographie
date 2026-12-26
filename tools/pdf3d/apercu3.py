@@ -7,7 +7,7 @@ F=figures(); doc=fitz.open('td.pdf')
 fig,axs=plt.subplots(4,6,figsize=(18,12)); axs=axs.ravel(); k=0
 for (pg,x0,y0),fid in PLAN.items():
     S=F[fid]
-    if fid in ('ex3hc1','ex3hc2','ex14'): S=dict(S,atomes=[[a[0],a[1],-a[2],a[3]] for a in S['atomes']],traits=[[t[0],-t[1],t[2],t[3],-t[4],t[5],t[6]] for t in S['traits']])
+    if False: S=dict(S,atomes=[[a[0],a[1],-a[2],a[3]] for a in S['atomes']],traits=[[t[0],-t[1],t[2],t[3],-t[4],t[5],t[6]] for t in S['traits']])
     V=json.load(open('vues_dessin.json'))[fid]; n,up=np.array(V['n']),np.array(V['up']); n=n/np.linalg.norm(n); z=-n; y=up-up@z*z; y/=np.linalg.norm(y); x=np.cross(y,n)   # droite de l'écran (droite × haut = vers l'observateur)
     a=doc[pg-1]; r=[an for an in a.annots() if round(an.rect.x0)==x0 and round(842-an.rect.y1)==y0]
     rect=[an.rect for an in a.annots() if abs(an.rect.x0-x0)<1 and abs((842-an.rect.y1)-y0)<1][0]
@@ -27,4 +27,4 @@ for (pg,x0,y0),fid in PLAN.items():
             _,_,p,e=it; ax.add_patch(Circle((p@x,p@y),e['r'],fc=T.TEINTES[e['teinte']],ec='k',lw=.4))
     ax.autoscale_view()
 for a in axs[k:]: a.axis('off')
-plt.tight_layout(); plt.savefig('apercu_dessin3.png',dpi=70)
+plt.tight_layout(); plt.savefig('apercu_dessin5.png',dpi=70)

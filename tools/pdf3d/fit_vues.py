@@ -2,18 +2,18 @@
 import json, numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt, PIL.Image as I
 from build_td import figures, T
 S3=3**.5; F=figures()
-X,Y,Z=np.eye(3); A1,A2=X,np.array([-.5,-S3/2,0])   # mailles hexagonales : modèle mis en miroir (y -> -y) pour retrouver le dessin du TD (atome B en 1/3, 2/3, 1/2)
+X,Y,Z=np.eye(3); A1,A2=X,np.array([-.5,S3/2,0])   # convention d'Olivier pour ses dessins : x vers soi, y vers la droite, z en haut   # mailles hexagonales : modèle mis en miroir (y -> -y) pour retrouver le dessin du TD (atome B en 1/3, 2/3, 1/2)
 # (origine écran, [(vecteur site, image écran), x3]) en pixels des images grille_* (y vers le bas)
 C={'ex3a':((25,290),[(X,(275,0)),(.644*Z,(0,-210)),(Y,(100,-62))]),
    'ex3b':((16,314),[(X,(256,0)),(Z,(0,-246)),(Y,(88,-52))]),
    'ex3c':((25,560),[(X,(262,0)),(1.966*Z,(0,-492)),(Y,(89,-50))]),
    'ex3d':((18,342),[(X,(267,0)),(Z,(0,-264)),(Y,(122,-63))]),
    'ex3e':((20,348),[(X,(275,0)),(Z,(0,-263)),(Y,(120,-67))]),
-   'ex3hc1':((163,405),[(A1,(-145,0)),(A2,(69,-77)),(1.633*Z,(0,-308))]),
-   'ex3hc2':((200,462),[(A1,(-138,0)),(A2,(74,-74)),(1.633*Z,(0,-305))]),
+   'ex3hc1':((108,322),[(A1,(-90,83)),(A2,(124,6)),(1.633*Z,(0,-308))]),
+   'ex3hc2':((150,388),[(A1,(-88,74)),(A2,(124,0)),(1.633*Z,(0,-305))]),
    'ex4':((200,485),[(X,(-103,52)),(Y,(327,0)),(Z,(0,-325))]),
    'ex9':((60,255),[(X,(160,0)),(Z,(0,-155)),(Y,(50,-52))]),
-   'ex14':((358,395),[(A1,(-238,0)),(A2,(95,-55)),(1.633*Z,(0,-320))]),
+   'ex14':((208,340),[(A1,(-88,55)),(A2,(245,0)),(1.633*Z,(0,-320))]),
 }
 def ajuste(fid):
     o,c=C[fid]; V=np.array([v for v,_ in c]).T; Sc=np.array([s for _,s in c],float).T

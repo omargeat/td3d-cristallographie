@@ -19,7 +19,7 @@ def figures():
     return {f['id']: f for f in json.loads(subprocess.run(['node', '-e', js, SITE + '/figures.js'], capture_output=True, text=True, check=True).stdout)}
 
 NOMS_TRAITS = {'maille': 'Aretes de la maille', 'maille2': 'Aretes de la seconde maille', 'fin': 'Traits fins', 'liaison': 'Liaisons'}
-MIROIR = {'ex3hc1', 'ex3hc2', 'ex14'}   # dessins du TD en miroir du site (atome B en 1/3, 2/3, 1/2) : modèle retourné y -> -y
+MIROIR = set()   # (plus de miroir : avec la convention x vers soi, y à droite, les dessins du TD et le site concordent)   # dessins du TD en miroir du site (atome B en 1/3, 2/3, 1/2) : modèle retourné y -> -y
 def redresser(n, up):
     """L'outil Toupie d'Acrobat garde l'axe z du modèle vertical à l'écran : si le haut du dessin est un autre axe du cristal,
     la figure « saute » au premier geste. On tourne donc le modèle (rotation Q du cube) pour que l'axe du cristal vertical
